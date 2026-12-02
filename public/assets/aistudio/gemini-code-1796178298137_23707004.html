@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart TV Launcher - Projectivy Style</title>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+  <style>
+    :root {
+      --bg-gradient: radial-gradient(circle at 20% 20%, #1b2838 0%, #0d131a 60%, #070a0e 100%);
+      --card-bg: rgba(255, 255, 255, 0.07);
+      --card-border: rgba(255, 255, 255, 0.12);
+      --focus-ring: #ffffff;
+      --accent: #38bdf8;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      padding: 28px 44px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 18px;
+      flex-shrink: 0;
+    }
+
+    .brand-area {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border: 3px solid var(--accent);
+      transform: rotate(45deg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 6px;
+    }
+
+    .brand-icon::after {
+      content: '';
+      width: 12px;
+      height: 12px;
+      background: #fff;
+      border-radius: 2px;
+    }
+
+    .top-btn {
+      background: var(--card-bg);
+      border: 2px solid var(--card-border);
+      color: var(--text-main);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .header-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+    }
+
+    .datetime-weather {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .clock-box {
+      text-align: right;
+    }
+
+    .clock-time {
+      font-size: 32px;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .clock-date {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .hijri-badge {
+      color: #fde047;
+      font-weight: 600;
+    }
+
+    .prayer-bar {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 8px 16px;
+      border-radius: 12px;
+      font-size: 14px;
+    }
+
+    .prayer-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--text-muted);
+    }
+
+    .prayer-item.next {
+      color: #4ade80;
+      font-weight: 700;
+      background: rgba(34, 197, 94, 0.15);
+      padding: 3px 9px;
+      border-radius: 8px;
+    }
+
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      overflow-y: auto;
+      padding-right: 6px;
+      scrollbar-width: none;
+    }
+    main::-webkit-scrollbar { display: none; }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .row-track {
+      display: flex;
+      gap: 16px;
+      overflow-x: auto;
+      padding: 6px 4px 10px 4px;
+      scrollbar-width: none;
+    }
+    .row-track::-webkit-scrollbar { display: none; }
+
+    .focusable {
+      outline: none;
+      transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1),
+                  box-shadow 0.18s ease,
+                  border-color 0.18s ease,
+                  background 0.18s ease;
+    }
+
+    .focusable.focused {
+      transform: scale(1.06);
+      border-color: var(--focus-ring) !important;
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.85), 0 12px 28px rgba(0, 0, 0, 0.65);
+      z-index: 10;
+    }
+
+    .match-card {
+      min-width: 310px;
+      background: var(--card-bg);
+      border: 2px solid var(--card-border);
+      border-radius: 14px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    .match-teams {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .match-meta {
+      font-size: 13px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge-live {
+      background: rgba(239, 68, 68, 0.2);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .channel-card {
+      min-width: 195px;
+      height: 98px;
+      background: var(--card-bg);
+      border: 2px solid var(--card-border);
+      border-radius: 14px;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .channel-card.haramain {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.18), rgba(6, 78, 59, 0.35));
+      border-color: rgba(52, 211, 153, 0.35);
+    }
+
+    .channel-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .channel-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .channel-name {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .channel-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .app-card {
+      min-width: 165px;
+      height: 92px;
+      border-radius: 14px;
+      border: 2px solid transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-weight: 700;
+      font-size: 16px;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    .app-icon {
+      font-size: 26px;
+    }
+
+    footer {
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    #playerModal {
+      position: fixed;
+      inset: 0;
+      background: #000;
+      z-index: 100;
+      display: none;
+      flex-direction: column;
+    }
+
+    #playerModal.active {
+      display: flex;
+    }
+
+    .player-header {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: 20px 32px;
+      background: linear-gradient(to bottom, rgba(0,0,0,0.85), transparent);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 105;
+    }
+
+    #videoPlayer, #youtubeFrame {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: #000;
+    }
+
+    #settingsModal {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 13, 0.92);
+      backdrop-filter: blur(12px);
+      z-index: 90;
+      display: none;
+      padding: 32px 48px;
+      overflow-y: auto;
+    }
+
+    #settingsModal.active {
+      display: block;
+    }
+
+    .settings-container {
+      max-width: 1050px;
+      margin: 0 auto;
+    }
+
+    .settings-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.15);
+    }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    .settings-box {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 16px;
+      padding: 20px;
+    }
+
+    .settings-box h3 {
+      margin-bottom: 14px;
+      font-size: 17px;
+      color: var(--accent);
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 2px solid rgba(255,255,255,0.18);
+      background: rgba(0,0,0,0.45);
+      color: #fff;
+      font-size: 14px;
+    }
+
+    .btn-action {
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: 2px solid transparent;
+      background: var(--accent);
+      color: #09111a;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .btn-danger {
+      background: #ef4444;
+      color: #fff;
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .channel-list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      background: rgba(255,255,255,0.04);
+      border-radius: 8px;
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand-area">
+      <div class="brand-logo">
+        <div class="brand-icon"></div>
+        <span>Projectivy</span>
+      </div>
+      <button class="top-btn focusable" data-row="0" id="btnSettings" onclick="openSettings()">
+        ⚙️ Setelan TV & Channel
+      </button>
+    </div>
+
+    <div class="header-right">
+      <div class="datetime-weather">
+        <div class="clock-box">
+          <div class="clock-time" id="clockTime">19:45</div>
+          <div class="clock-date">
+            <span id="gregorianDate">Rabu, 2 Des 2026</span> •
+            <span class="hijri-badge" id="hijriDate">22 Jumadil Akhir 1448 H</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="prayer-bar" id="prayerBar">
+        <span>🕌</span>
+        <div class="prayer-item" data-prayer="Subuh">Subuh <strong id="tSubuh">04:12</strong></div>
+        <div class="prayer-item" data-prayer="Dzuhur">Dzuhur <strong id="tDzuhur">11:48</strong></div>
+        <div class="prayer-item" data-prayer="Ashar">Ashar <strong id="tAshar">15:12</strong></div>
+        <div class="prayer-item" data-prayer="Maghrib">Maghrib <strong id="tMaghrib">17:58</strong></div>
+        <div class="prayer-item" data-prayer="Isya">Isya <strong id="tIsya">19:12</strong></div>
+      </div>
+    </div>
+  </header>
+
+  <main id="launcherMain">
+    <section>
+      <div class="section-title">⚽ Jadwal Pertandingan Sepak Bola</div>
+      <div class="row-track" id="footballRow"></div>
+    </section>
+
+    <section>
+      <div class="section-title">📺 Channel TV Nasional & Live Mekkah / Madinah</div>
+      <div class="row-track" id="channelRow"></div>
+    </section>
+
+    <section>
+      <div class="section-title">⭐ Favorit & Streaming</div>
+      <div class="row-track" id="appsRow">
+        <div class="app-card focusable" data-row="3" style="background:#e50914;" onclick="launchApp('Netflix', 'https://www.netflix.com')">
+          <div class="app-icon">🎬</div><div>NETFLIX</div>
+        </div>
+        <div class="app-card focusable" data-row="3" style="background:#ffffff; color:#111;" onclick="launchApp('YouTube', 'https://www.youtube.com/tv')">
+          <div class="app-icon" style="color:#ff0000;">▶️</div><div>YouTube</div>
+        </div>
+        <div class="app-card focusable" data-row="3" style="background:#00a8e1;" onclick="launchApp('Prime Video', 'https://www.primevideo.com')">
+          <div class="app-icon">🎞️</div><div>prime video</div>
+        </div>
+        <div class="app-card focusable" data-row="3" style="background:#113ccf;" onclick="launchApp('Disney+ Hotstar', 'https://www.hotstar.com')">
+          <div class="app-icon">✨</div><div>Disney+</div>
+        </div>
+        <div class="app-card focusable" data-row="3" style="background:#ed1c24;" onclick="launchApp('Vidio', 'https://www.vidio.com')">
+          <div class="app-icon">⚽</div><div>Vidio</div>
+        </div>
+        <div class="app-card focusable" data-row="3" style="background:#1db954;" onclick="launchApp('Spotify', 'https://open.spotify.com')">
+          <div class="app-icon">🎵</div><div>Spotify</div>
+        </div>
+        <div class="app-card focusable" data-row="3" style="background:#334155;" onclick="openSettings()">
+          <div class="app-icon">⚙️</div><div>Setelan TV</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div>Gunakan tombol <strong>▲ ▼ ◄ ►</strong> pada Remote TV untuk navigasi • Tekan <strong>OK / Enter</strong> untuk membuka • <strong>Back / ESC</strong> untuk kembali</div>
+    <div id="statusToast" style="color:#4ade80; font-weight:600;"></div>
+  </footer>
+
+  <div id="playerModal">
+    <div class="player-header">
+      <div>
+        <h2 id="playerTitle" style="font-size:22px;">Live TV</h2>
+        <p id="playerSubtitle" style="font-size:13px; color:#cbd5e1;">Tekan tombol BACK / ESC pada remote untuk keluar</p>
+      </div>
+      <button class="top-btn focusable" id="btnClosePlayer" onclick="closePlayer()">✖ Tutup Siaran</button>
+    </div>
+    <video id="videoPlayer" controls autoplay playsinline></video>
+    <iframe id="youtubeFrame" allow="autoplay; encrypted-media; fullscreen" allowfullscreen style="display:none;"></iframe>
+  </div>
+
+  <div id="settingsModal">
+    <div class="settings-container">
+      <div class="settings-header">
+        <h2>⚙️ Setelan TV Channel, Live Haramain, Jadwal Bola & Adzan</h2>
+        <button class="top-btn focusable" id="btnCloseSettings" onclick="closeSettings()">✖ Simpan & Tutup</button>
+      </div>
+
+      <div class="settings-grid">
+        <div class="settings-box">
+          <h3>📺 Tambah Channel TV Nasional / Live Mekkah & Madinah</h3>
+          <div class="form-group">
+            <label>Nama Channel</label>
+            <input type="text" id="inChName" class="form-control focusable" placeholder="Contoh: TVRI Nasional / Live Mekkah" />
+          </div>
+          <div class="form-group">
+            <label>Kategori</label>
+            <select id="inChCat" class="form-control focusable">
+              <option value="Nasional">TV Nasional</option>
+              <option value="Haramain">Live Mekkah & Madinah</option>
+              <option value="Olahraga">Olahraga / Bola</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>URL Streaming (.m3u8 atau Link YouTube Embed/Live)</label>
+            <input type="text" id="inChUrl" class="form-control focusable" placeholder="https://...m3u8 atau https://www.youtube.com/embed/..." />
+          </div>
+          <button class="btn-action focusable" onclick="addChannel()">+ Tambah Channel</button>
+
+          <div style="margin-top:16px; max-height:220px; overflow-y:auto;" id="settingsChannelList"></div>
+        </div>
+
+        <div class="settings-box">
+          <h3>⚽ Tambah Jadwal Pertandingan Sepak Bola</h3>
+          <div class="form-group">
+            <label>Pertandingan</label>
+            <input type="text" id="inMatchTeams" class="form-control focusable" placeholder="Contoh: Indonesia vs Jepang" />
+          </div>
+          <div class="form-group">
+            <label>Jam & Saluran Tayang</label>
+            <input type="text" id="inMatchTime" class="form-control focusable" placeholder="Contoh: 19:30 WIB • RCTI" />
+          </div>
+          <button class="btn-action focusable" onclick="addMatch()">+ Tambah Jadwal Bola</button>
+
+          <hr style="margin:20px 0; border-color:rgba(255,255,255,0.12);" />
+
+          <h3>🕌 Sesuaikan Jadwal Adzan & Shalat (Format HH:MM)</h3>
+          <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:8px;">
+            <div class="form-group"><label>Subuh</label><input type="text" id="inSubuh" class="form-control focusable" placeholder="04:12" /></div>
+            <div class="form-group"><label>Dzuhur</label><input type="text" id="inDzuhur" class="form-control focusable" placeholder="11:48" /></div>
+            <div class="form-group"><label>Ashar</label><input type="text" id="inAshar" class="form-control focusable" placeholder="15:12" /></div>
+            <div class="form-group"><label>Maghrib</label><input type="text" id="inMaghrib" class="form-control focusable" placeholder="17:58" /></div>
+            <div class="form-group"><label>Isya</label><input type="text" id="inIsya" class="form-control focusable" placeholder="19:12" /></div>
+          </div>
+          <button class="btn-action focusable" onclick="savePrayerTimes()">Simpan Jadwal Shalat</button>
+          <button class="btn-danger focusable" style="margin-left:8px; padding:10px 14px;" onclick="resetDefaultData()">Reset Default</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_DATA = {
+      channels: [
+        { name: "Live Mekkah (Al-Quran TV)", cat: "Haramain", url: "https://www.youtube.com/embed/live_stream?channel=UC4R8DWoMoI7CAwX8_LjQHig&autoplay=1" },
+        { name: "Live Madinah (Al-Sunnah TV)", cat: "Haramain", url: "https://www.youtube.com/embed/live_stream?channel=UC7-vK2p_g3gK7p0_7Q1gQ3A&autoplay=1" },
+        { name: "TVRI Nasional", cat: "Nasional", url: "https://ott-balancer.tvri.go.id/live/eds/Nasional/hls/Nasional.m3u8" },
+        { name: "RCTI", cat: "Nasional", url: "https://www.rctiplus.com/tv/rcti" },
+        { name: "SCTV", cat: "Nasional", url: "https://www.vidio.com/live/204-sctv" },
+        { name: "Indosiar", cat: "Nasional", url: "https://www.vidio.com/live/205-indosiar" },
+        { name: "Trans7", cat: "Nasional", url: "https://www.transtv.co.id/live/trans7" }
+      ],
+      matches: [
+        { teams: "Arsenal vs Chelsea", time: "03:00 WIB • Champions TV", live: true },
+        { teams: "Real Madrid vs Barcelona", time: "03:00 WIB • beIN Sports", live: false },
+        { teams: "Indonesia vs Jepang", time: "19:30 WIB • RCTI", live: true }
+      ],
+      prayers: {
+        Subuh: "04:12",
+        Dzuhur: "11:48",
+        Ashar: "15:12",
+        Maghrib: "17:58",
+        Isya: "19:12"
+      }
+    };
+
+    function escapeHTML(str) {
+      return String(str ?? '').replace(/[&<>"']/g, (ch) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[ch]));
+    }
+
+    function isValidTimeHHMM(val) {
+      return /^([01]\d|2[0-3]):([0-5]\d)$/.test(String(val || '').trim());
+    }
+
+    function isSafeHttpUrl(rawUrl) {
+      try {
+        const parsed = new URL(String(rawUrl || '').trim());
+        return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function loadInitialData() {
+      try {
+        const saved = JSON.parse(localStorage.getItem('smartTvLauncherData'));
+        if (!saved || !Array.isArray(saved.channels) || !Array.isArray(saved.matches) || !saved.prayers) {
+          return JSON.parse(JSON.stringify(DEFAULT_DATA));
+        }
+        return {
+          channels: saved.channels,
+          matches: saved.matches,
+          prayers: { ...DEFAULT_DATA.prayers, ...saved.prayers }
+        };
+      } catch (_) {
+        return JSON.parse(JSON.stringify(DEFAULT_DATA));
+      }
+    }
+
+    let appData = loadInitialData();
+    let hlsInstance = null;
+    let toastTimer = null;
+
+    function saveData() {
+      localStorage.setItem('smartTvLauncherData', JSON.stringify(appData));
+      renderAll();
+    }
+
+    function renderAll() {
+      const footballRow = document.getElementById('footballRow');
+      footballRow.innerHTML = '';
+      appData.matches.forEach((m) => {
+        const card = document

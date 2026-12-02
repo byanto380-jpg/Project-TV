@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Outer TV screen rounded frame inside 66dp safe zone (x: 24..84, y: 29..79) -->
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M30,29 L78,29 C81.3,29 84,31.7 84,35 L84,71 C84,74.3 81.3,77 78,77 L30,77 C26.7,77 24,74.3 24,71 L24,35 C24,31.7 26.7,29 30,29 Z M31,36 L31,70 L77,70 L77,36 Z" />
+    <!-- TV stand base -->
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M42,80 L66,80 C67.7,80 69,81.3 69,83 C69,84.7 67.7,86 66,86 L42,86 C40.3,86 39,84.7 39,83 C39,81.3 40.3,80 42,80 Z" />
+    <!-- Center bold play triangle -->
+    <path
+        android:fillColor="#F8FAFC"
+        android:pathData="M47,42 L66,53 L47,64 Z" />
+</vector>

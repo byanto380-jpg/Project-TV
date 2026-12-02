@@ -1,0 +1,25 @@
+<resources>
+    <string name="app_name">Projectivy TV</string>
+    <string name="nav_all">Semua</string>
+    <string name="nav_channels">TV &amp; Haramain</string>
+    <string name="nav_matches">Sepak Bola</string>
+    <string name="nav_apps">Aplikasi</string>
+    <string name="settings_button">Setelan TV</string>
+    <string name="playstore_button">Play Store</string>
+    <string name="screensaver_button">Screen Saver</string>
+    <string name="section_matches">Jadwal Pertandingan Sepak Bola</string>
+    <string name="section_channels">Channel TV Nasional &amp; Live Mekkah / Madinah</string>
+    <string name="section_apps">Favorit &amp; Aplikasi Streaming</string>
+    <string name="dpad_hint">Gunakan D-pad ▲ ▼ ◄ ► untuk navigasi • OK/Enter untuk buka • Back untuk kembali</string>
+    <string name="close_player">Tutup Siaran</string>
+    <string name="save_and_close">Simpan &amp; Tutup</string>
+    <string name="error_invalid_url">URL tidak valid. Gunakan awalan http:// atau https://</string>
+    <string name="error_empty_channel">Nama channel dan URL wajib diisi.</string>
+    <string name="error_empty_match">Nama pertandingan dan jadwal wajib diisi.</string>
+    <string name="error_invalid_prayer_time">Format waktu shalat harus HH:MM (contoh 04:12).</string>
+    <string name="voice_search_button">Cari Suara</string>
+    <string name="voice_search_placeholder">Cari aplikasi, channel TV, atau pertandingan…</string>
+    <string name="voice_search_listening">Mendengarkan suara Anda…</string>
+    <string name="voice_search_permission_needed">Izin mikrofon diperlukan untuk pencarian suara.</string>
+    <string name="section_search_results">Hasil Pencarian</string>
+</resources>

@@ -1,0 +1,6 @@
+{
+  "name": "Projectivy TV",
+  "description": "Smart TV Launcher with D-pad navigation, adaptive grid layout, live TV & Haramain HLS/YouTube streaming, football match schedule, and prayer times.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
